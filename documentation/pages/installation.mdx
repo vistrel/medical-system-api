@@ -1,0 +1,55 @@
+---
+title: Installation
+description: Install and build the Medical System TypeScript SDK.
+---
+
+The Medical System SDK is a TypeScript client generated from the OpenAPI 3.0.3 specification using OpenAPI Generator.
+
+## Requirements
+
+- Node.js
+- npm
+- Git
+
+## Download the SDK
+
+Clone the project repository:
+
+```bash
+git clone https://github.com/vistrel/medical-system-api.git
+```
+
+Open the SDK directory:
+
+```bash
+cd medical-system-api/sdk
+```
+
+## Install dependencies
+
+```bash
+npm install
+```
+
+## Build the SDK
+
+```bash
+npm run build
+```
+
+The compiled JavaScript files and TypeScript declarations are available in the `dist` directory.
+
+## SDK components
+
+| Component       | Description                            |
+| --------------- | -------------------------------------- |
+| DoctorsApi      | Manage doctor records                  |
+| AppointmentsApi | Manage medical appointments            |
+| Models          | Request and response data types        |
+| Runtime         | HTTP requests and client configuration |
+
+## Source code
+
+The OpenAPI specification and generated SDK are available in the [GitHub repository](https://github.com/vistrel/medical-system-api).
+
+The SDK is generated and compiled, but no live API server is deployed.

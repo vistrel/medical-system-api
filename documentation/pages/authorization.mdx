@@ -1,0 +1,51 @@
+---
+title: Authorization
+description: Bearer token authentication for the Medical System API.
+---
+
+The Medical System API uses Bearer token authentication with JSON Web Tokens (JWT).
+
+## Authentication scheme
+
+| Property        | Value         |
+| --------------- | ------------- |
+| Security scheme | bearerAuth    |
+| Type            | HTTP          |
+| Scheme          | Bearer        |
+| Token format    | JWT           |
+| Header          | Authorization |
+
+## Authorization header
+
+API clients must include an access token in the Authorization header:
+
+```text
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+## SDK configuration
+
+The generated TypeScript SDK supports access token configuration.
+
+```typescript
+import { Configuration, DoctorsApi } from "./dist";
+
+const configuration = new Configuration({
+  basePath: "http://localhost:8080/api/v1",
+  accessToken: "YOUR_ACCESS_TOKEN",
+});
+
+const doctorsApi = new DoctorsApi(configuration);
+```
+
+## Unauthorized requests
+
+The API specification defines the HTTP 401 Unauthorized response for requests with missing or invalid access tokens.
+
+## Security notes
+
+- Keep access tokens private.
+- Do not store real tokens in public repositories.
+- Use HTTPS in production.
+
+Token issuance and validation are outside the scope of this academic API design. No authentication server is currently deployed.

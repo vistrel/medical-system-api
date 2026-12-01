@@ -12,6 +12,14 @@ This academic project was developed as part of the Professional Foreign Language
 - Automatically generated TypeScript SDK.
 - Request and response examples.
 
+## Documentation
+
+The API documentation is available on GitHub Pages:
+
+https://vistrel.github.io/medical-system-api/
+
+The documentation is built with Zudoku and deployed using GitHub Actions.
+
 ## SDK Installation
 
 ```bash
@@ -26,6 +34,7 @@ The SDK was generated using OpenAPI Generator with the typescript-fetch generato
 
 - `openapi.yaml` - REST API specification.
 - `sdk/` - generated TypeScript client.
+- `documentation/` - Zudoku API documentation website.
 
 ## Note
 
