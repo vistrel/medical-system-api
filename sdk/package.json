@@ -1,0 +1,21 @@
+{
+  "name": "medical-system-sdk",
+  "version": "1.0.0",
+  "description": "TypeScript SDK for Medical System REST API",
+  "author": "Vladyslav Bohuslavskyi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vistrel/medical-system-api.git"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/esm/index.js",
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc && tsc -p tsconfig.esm.json",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^4.0 || ^5.0"
+  }
+}

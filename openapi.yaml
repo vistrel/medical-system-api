@@ -1,0 +1,618 @@
+openapi: 3.0.3
+info:
+  title: Medical System API
+  version: 1.0.0
+  description: A design-only REST API for managing doctors and medical appointments. This academic project defines
+    the API contract; no live backend is deployed. All sample records are fictional.
+  contact:
+    name: Vladyslav Bohuslavskyi
+    url: https://github.com/vistrel
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Example local API address (not implemented).
+tags:
+  - name: Doctors
+    description: Manage doctor records.
+  - name: Appointments
+    description: Manage medical appointments.
+security:
+  - bearerAuth: []
+paths:
+  /doctors:
+    get:
+      tags:
+        - Doctors
+      summary: List doctors
+      description: Returns all matching doctors. An empty result is returned as an empty array.
+      operationId: listDoctors
+      parameters:
+        - name: specialization
+          in: query
+          required: false
+          description: Filter doctors by specialty.
+          schema:
+            type: string
+            minLength: 1
+            example: Cardiology
+      responses:
+        '200':
+          description: List of doctors.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Doctor'
+              example:
+                - id: 1
+                  fullName: Alex Morgan
+                  specialization: Cardiology
+                  email: alex.morgan@example.com
+                  phone: '+380000000001'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+        - Doctors
+      summary: Create a doctor
+      description: Creates a new doctor. A doctor with the same email already exists.
+      operationId: createDoctor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DoctorInput'
+            example:
+              fullName: Alex Morgan
+              specialization: Cardiology
+              email: alex.morgan@example.com
+              phone: '+380000000001'
+      responses:
+        '201':
+          description: Doctor created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doctor'
+              example:
+                id: 1
+                fullName: Alex Morgan
+                specialization: Cardiology
+                email: alex.morgan@example.com
+                phone: '+380000000001'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: A doctor with the same email already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: A doctor with the same email already exists.
+  /doctors/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      tags:
+        - Doctors
+      summary: Get a doctor
+      description: Returns one doctor by ID.
+      operationId: getDoctor
+      responses:
+        '200':
+          description: Doctor details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doctor'
+              example:
+                id: 1
+                fullName: Alex Morgan
+                specialization: Cardiology
+                email: alex.morgan@example.com
+                phone: '+380000000001'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Doctors
+      summary: Update a doctor
+      description: Replaces the editable fields of an existing doctor. All input fields are required. A doctor with
+        the same email already exists.
+      operationId: updateDoctor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DoctorInput'
+            example:
+              fullName: Alex Morgan
+              specialization: Cardiology
+              email: alex.morgan@example.com
+              phone: '+380000000001'
+      responses:
+        '200':
+          description: Doctor updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doctor'
+              example:
+                id: 1
+                fullName: Alex Morgan
+                specialization: Cardiology
+                email: alex.morgan@example.com
+                phone: '+380000000001'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: A doctor with the same email already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: A doctor with the same email already exists.
+    delete:
+      tags:
+        - Doctors
+      summary: Delete a doctor
+      description: Deletes an existing doctor by ID. Doctors with related appointments cannot be deleted.
+      operationId: deleteDoctor
+      responses:
+        '204':
+          description: Doctor deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The doctor cannot be deleted while appointments reference this doctor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: The doctor cannot be deleted while appointments reference this doctor.
+  /appointments:
+    get:
+      tags:
+        - Appointments
+      summary: List appointments
+      description: Returns all matching appointments. An empty result is returned as an empty array.
+      operationId: listAppointments
+      parameters:
+        - name: doctorId
+          in: query
+          required: false
+          description: Filter appointments by doctor ID.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            example: 1
+        - name: status
+          in: query
+          required: false
+          description: Filter appointments by status.
+          schema:
+            type: string
+            description: Current appointment status.
+            enum:
+              - scheduled
+              - completed
+              - cancelled
+            example: scheduled
+      responses:
+        '200':
+          description: List of appointments.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Appointment'
+              example:
+                - id: 1
+                  doctorId: 1
+                  patientName: Taylor Smith
+                  scheduledAt: '2027-01-15T10:00:00+02:00'
+                  reason: Routine consultation
+                  status: scheduled
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+        - Appointments
+      summary: Create an appointment
+      description: Creates a new appointment. The referenced doctor must exist. A scheduled appointment cannot share
+        a start time with another scheduled appointment for the same doctor.
+      operationId: createAppointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentInput'
+            example:
+              doctorId: 1
+              patientName: Taylor Smith
+              scheduledAt: '2027-01-15T10:00:00+02:00'
+              reason: Routine consultation
+              status: scheduled
+      responses:
+        '201':
+          description: Appointment created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+              example:
+                id: 1
+                doctorId: 1
+                patientName: Taylor Smith
+                scheduledAt: '2027-01-15T10:00:00+02:00'
+                reason: Routine consultation
+                status: scheduled
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Referenced doctor not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Doctor not found.
+        '409':
+          description: A scheduled appointment cannot share a start time with another scheduled appointment for
+            the same doctor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: The requested appointment start time is already booked.
+  /appointments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      tags:
+        - Appointments
+      summary: Get an appointment
+      description: Returns one appointment by ID.
+      operationId: getAppointment
+      responses:
+        '200':
+          description: Appointment details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+              example:
+                id: 1
+                doctorId: 1
+                patientName: Taylor Smith
+                scheduledAt: '2027-01-15T10:00:00+02:00'
+                reason: Routine consultation
+                status: scheduled
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Appointments
+      summary: Update an appointment
+      description: Replaces the editable fields of an existing appointment. All input fields are required. The referenced
+        doctor must exist. A scheduled appointment cannot share a start time with another scheduled appointment
+        for the same doctor.
+      operationId: updateAppointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentInput'
+            example:
+              doctorId: 1
+              patientName: Taylor Smith
+              scheduledAt: '2027-01-15T10:00:00+02:00'
+              reason: Routine consultation
+              status: scheduled
+      responses:
+        '200':
+          description: Appointment updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+              example:
+                id: 1
+                doctorId: 1
+                patientName: Taylor Smith
+                scheduledAt: '2027-01-15T10:00:00+02:00'
+                reason: Routine consultation
+                status: scheduled
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Appointment or referenced doctor not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Appointment not found.
+        '409':
+          description: A scheduled appointment cannot share a start time with another scheduled appointment for
+            the same doctor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: The requested appointment start time is already booked.
+    delete:
+      tags:
+        - Appointments
+      summary: Delete an appointment
+      description: Deletes an existing appointment by ID. No response body is returned on success.
+      operationId: deleteAppointment
+      responses:
+        '204':
+          description: Appointment deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Send a valid access token in the Authorization header. Token issuance is outside the scope of
+        this API design.
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: Unique resource ID.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        example: 1
+  schemas:
+    Doctor:
+      type: object
+      required:
+        - id
+        - fullName
+        - specialization
+        - email
+        - phone
+      properties:
+        id:
+          type: integer
+          description: Unique resource identifier assigned by the server.
+          format: int32
+          minimum: 1
+          example: 1
+        fullName:
+          type: string
+          description: Full name of the doctor.
+          minLength: 1
+          maxLength: 120
+          example: Alex Morgan
+        specialization:
+          type: string
+          description: Medical specialty.
+          minLength: 1
+          maxLength: 100
+          example: Cardiology
+        email:
+          type: string
+          description: Professional email address.
+          format: email
+          example: alex.morgan@example.com
+        phone:
+          type: string
+          description: Contact phone number.
+          minLength: 3
+          maxLength: 30
+          example: '+380000000001'
+    DoctorInput:
+      type: object
+      required:
+        - fullName
+        - specialization
+        - email
+        - phone
+      properties:
+        fullName:
+          type: string
+          description: Full name of the doctor.
+          minLength: 1
+          maxLength: 120
+          example: Alex Morgan
+        specialization:
+          type: string
+          description: Medical specialty.
+          minLength: 1
+          maxLength: 100
+          example: Cardiology
+        email:
+          type: string
+          description: Professional email address.
+          format: email
+          example: alex.morgan@example.com
+        phone:
+          type: string
+          description: Contact phone number.
+          minLength: 3
+          maxLength: 30
+          example: '+380000000001'
+    Appointment:
+      type: object
+      required:
+        - id
+        - doctorId
+        - patientName
+        - scheduledAt
+        - reason
+        - status
+      properties:
+        id:
+          type: integer
+          description: Unique resource identifier assigned by the server.
+          format: int32
+          minimum: 1
+          example: 1
+        doctorId:
+          type: integer
+          description: ID of an existing doctor.
+          format: int32
+          minimum: 1
+          example: 1
+        patientName:
+          type: string
+          description: Full name of the patient.
+          minLength: 1
+          maxLength: 120
+          example: Taylor Smith
+        scheduledAt:
+          type: string
+          description: Appointment start time in RFC 3339 format, including the time zone.
+          format: date-time
+          example: '2027-01-15T10:00:00+02:00'
+        reason:
+          type: string
+          description: Short reason for the visit.
+          minLength: 1
+          maxLength: 250
+          example: Routine consultation
+        status:
+          type: string
+          description: Current appointment status.
+          enum:
+            - scheduled
+            - completed
+            - cancelled
+          example: scheduled
+    AppointmentInput:
+      type: object
+      required:
+        - doctorId
+        - patientName
+        - scheduledAt
+        - reason
+        - status
+      properties:
+        doctorId:
+          type: integer
+          description: ID of an existing doctor.
+          format: int32
+          minimum: 1
+          example: 1
+        patientName:
+          type: string
+          description: Full name of the patient.
+          minLength: 1
+          maxLength: 120
+          example: Taylor Smith
+        scheduledAt:
+          type: string
+          description: Appointment start time in RFC 3339 format, including the time zone.
+          format: date-time
+          example: '2027-01-15T10:00:00+02:00'
+        reason:
+          type: string
+          description: Short reason for the visit.
+          minLength: 1
+          maxLength: 250
+          example: Routine consultation
+        status:
+          type: string
+          description: Current appointment status.
+          enum:
+            - scheduled
+            - completed
+            - cancelled
+          example: scheduled
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Machine-readable error code.
+        message:
+          type: string
+          description: Human-readable error message.
+  responses:
+    BadRequest:
+      description: Invalid request parameters or body.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: BAD_REQUEST
+            message: The request contains invalid data.
+    Unauthorized:
+      description: Missing or invalid bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: UNAUTHORIZED
+            message: A valid access token is required.
+    NotFound:
+      description: The requested resource does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: NOT_FOUND
+            message: The requested resource was not found.
